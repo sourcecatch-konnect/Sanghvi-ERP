@@ -240,7 +240,7 @@ const NAV = [
   ['Communications', [['inbox', 'Inbox', 'view.comms'], ['templates', 'Templates', 'view.comms'], ['campaigns', 'Campaigns', 'view.comms'], ['automations', 'Automations', 'view.comms'], ['outbox', 'Outbox & delivery', ['view.comms', 'view.sales']], ['consents', 'Consent & opt-out', 'view.comms']]],
   ['Reports', [['reports', 'Reports & exports', ['view.ops', 'view.hr', 'view.sales', 'view.cost']], ['health', 'Data health', ['view.ops', 'view.hr']]]],
   ['Masters & Settings', [['masters', 'Masters', ['view.ops', 'masters']], ['devices', 'Devices', 'view.station'], ['integrations', 'Integrations', ['integ', 'view.cost']]]],
-  ['Administration', [['users', 'Users & roles', 'admin'], ['audit', 'Audit log', 'admin'], ['demo', 'Demo control', 'admin']]],
+  ['Administration', [['users', 'Users & roles', 'admin'], ['audit', 'Audit log', 'admin'], ['demo', 'System control', 'admin']]],
 ];
 const allowed = p => !p || can(...[].concat(p));
 
@@ -301,7 +301,7 @@ function render() {
     <button class="icon-btn" onclick="toggleSidebar()" title="Collapse sidebar">${ico('sidebar-simple')}</button>
     <select id="site" class="site-select" title="Active factory site">${S.boot.sites.map(s => `<option value="${s.id}" ${s.id === S.site ? 'selected' : ''}>${esc(s.code)} · ${esc(s.name)}</option>`).join('')}</select>
     <span class="badge">Date ${esc(S.me.biz_date)}</span>
-    ${S.me.demo_mode ? '<span class="badge b-sim">DEMO · simulated scale/comms</span>' : ''}
+    ${S.me.demo_mode ? '<span class="badge b-sim">SIMULATED · devices &amp; channels</span>' : ''}
     <button class="cmd-trigger" onclick="openCmdk()">${ico('magnifying-glass')} Quick jump <span class="kbd">Ctrl K</span></button>
     <span class="sp"></span>
     ${S.offline ? `<span class="badge b-warn">${ico('wifi-slash')} OFFLINE · ${S.queue.length} queued</span>` : ''}
@@ -335,8 +335,8 @@ function renderLogin() {
     <div class="row" style="align-items:center;justify-content:space-between;margin-bottom:14px">
       <div class="row" style="align-items:center;gap:12px">
         <img src="/logo.webp" style="height:38px;border-radius:8px" onerror="this.remove()">
-        <div><h1 style="margin:0">Sanghavi ERP · interactive demo</h1>
-        <p class="sub">Fictional data, simulated scale/printer/WhatsApp/accounting. Pick a demo user to see what that role can do. Permissions are enforced by the server, not just hidden in the menu.</p></div>
+        <div><h1 style="margin:0">Sanghavi Unbreakable ERP</h1>
+        <p class="sub">Fictional plant data with simulated scale, printer, WhatsApp &amp; accounting. Pick a user role to explore permissions enforced by the server.</p></div>
       </div>
       <button class="icon-btn" onclick="toggleTheme()" title="Toggle light/dark mode">${ico(S.theme === 'dark' ? 'sun' : 'moon')}</button>
     </div>

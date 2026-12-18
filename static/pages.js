@@ -83,12 +83,12 @@ PAGES.walkthrough = async el => {
       ['sales', 'Quotes: prepare a quote for the lead and send it on simulated WhatsApp; check delivery in Outbox.', 'quotes'],
       ['sales', 'Accept the quote: an order is created and stock reserved. Dispatch part of it as in scenario 1.', 'orders'],
       ['comms', 'Automations: run the follow-up. Then type STOP from the contact; the next marketing send is blocked.', 'automations']]],
-    ['5 · Exception handling', [['admin', 'Demo control: set M01 scale to DISCONNECTED; the station refuses to read or print.', 'demo'],
+    ['5 · Exception handling', [['admin', 'System control: set M01 scale to DISCONNECTED; the station refuses to read or print.', 'demo'],
       ['admin', 'Turn printer failure on, print a bundle, then retry the same job ID once the printer is back.', 'station'],
       ['dispatch', 'Concurrent scan: the automated test fires two scans at once and only one wins (see TEST_RESULTS.md).', 'shipments'],
       ['stores', 'Stock counts: count a material at a cutoff, then a supervisor approves the variance with a reason.', 'stocktakes'],
       ['dispatch', 'Tick "Simulate offline", queue scans on a draft shipment, untick to replay. Conflicts are listed.', 'shipments']]]];
-  el.innerHTML = head('Guided walkthrough', 'Five scenarios from the brief. Each step names the demo role to sign in as. Reset demo data from Demo control (admin) to start clean.') +
+  el.innerHTML = head('Guided walkthrough', 'Five scenarios from the brief. Each step names the role to sign in as. Reset environment data from System control (admin) to start clean.') +
     sc.map(([t, steps]) => `<div class="card dv-reveal"><div class="card-head"><h2>${t}</h2><span class="badge">${steps.length} steps</span></div><ol class="steps">${steps.map(([r, s, pg]) => `<li><span class="badge">${r}</span> ${esc(s)} ${S.me.role === r || r === 'admin' && S.me.role === 'admin' ? link(pg, 'Open') : `<a href="#" onclick="login('${r}');return false">Sign in as ${r}</a>`}</li>`).join('')}</ol></div>`).join('') +
     `<div class="card dv-reveal"><div class="card-head"><h2>Sample IDs</h2></div><p>Orders <span class="mono">SO-00001</span> (partly dispatched), <span class="mono">SO-00002</span> (open), <span class="mono">SO-00003</span> (Varkhedi). Shipments <span class="mono">SHP-00001/2</span> (confirmed, locked). POs <span class="mono">PO-00001</span> (partly received), <span class="mono">PO-00002</span> (open). Quotes <span class="mono">QT-00001..4</span>. Opted-out contact: Sahyadri (<span class="mono">CUS-00003</span>). Accounting sync error: <span class="mono">SHP-00002</span> (customer without tax ID).</p></div>`;
 };
@@ -482,7 +482,7 @@ PAGES.inbox = async (el, p) => {
       <div class="row">${can('comms', 'sales') ? `<select id="cact"><option value="">Action…</option><option value="assign">Assign to me</option><option value="lead">Create lead</option><option value="note">Internal note</option><option value="close">Close</option><option value="reopen">Reopen</option><option value="optout">Record opt-out</option><option value="optin">Record opt-in</option></select>` : ''}</div></div>
       <div class="chat" style="margin-top:12px">${c.messages.map(m => `<div class="msg ${m.direction}">${esc(m.body)}${m.attachment ? `<br><span class="mut">📎 ${esc(m.attachment)}</span>` : ''}<br><span class="mut" style="font-size:11px">${esc(m.ts)} ${m.direction === 'OUT' ? badge(m.status) + ' ' + esc(m.provider_id || '') : ''}</span></div>`).join('')}</div>
       ${can('comms', 'sales') ? `<div class="row" style="margin-top:10px"><input id="rb" style="flex:1" placeholder="Reply (simulated send)"><button class="btn" id="rsend">Send</button></div>` : ''}${c.quotes.length ? '<p style="margin-top:10px">Quotes: ' + c.quotes.map(q => link('quotes?id=' + q.id, `${q.no} v${q.version}`)).join(', ') + '</p>' : ''}` : '<p class="mut">No conversations.</p>'}</div></div>`;
-  $('#inj') && ($('#inj').onclick = () => formModal('Inject simulated inbound message', [['channel', 'Channel', 'select', '<option>WHATSAPP</option><option>WEBCHAT</option><option>EMAIL</option><option>SMS</option>', 1], ['contact', 'Contact (fictional)', 'text', '+91-90000-' + (10000 + Math.floor(Math.random() * 89999)), 1], ['name', 'Name', 'text', 'Demo Farmer', 1], ['body', 'Message (STOP opts out)', 'textarea', 'Need price for 16mm flat drip, 30cm spacing, 20 bundles.', 1]],
+  $('#inj') && ($('#inj').onclick = () => formModal('Inject simulated inbound message', [['channel', 'Channel', 'select', '<option>WHATSAPP</option><option>WEBCHAT</option><option>EMAIL</option><option>SMS</option>', 1], ['contact', 'Contact (fictional)', 'text', '+91-90000-' + (10000 + Math.floor(Math.random() * 89999)), 1], ['name', 'Name', 'text', 'Test Farmer', 1], ['body', 'Message (STOP opts out)', 'textarea', 'Need price for 16mm flat drip, 30cm spacing, 20 bundles.', 1]],
     async v => { const r = await act('inbox/inject', v, 'Inbound message received'); setTimeout(() => location.hash = '#/inbox?id=' + r.id, 50); }));
   if (!c) return;
   $('#rsend') && ($('#rsend').onclick = async () => { const body = $('#rb').value.trim(); if (!body) return; await act('conv/reply', { id: c.id, body, request_id: uuid() }); route(); });
@@ -563,7 +563,7 @@ PAGES.masters = async (el, p) => {
   await listPage($('#lp', el), { res: t, siteScoped: ['machines', 'warehouses', 'meters', 'tariffs'].includes(t), state: undefined,
     actions: editable ? [{ label: 'Add', perm: 'masters', fn: () => masterForm(t) }] : [], onRow: editable && can('masters') ? r => masterForm(t, r) : null });
 };
-PAGES.devices = simpleList('Devices', 'Scales and label printers per machine. In this demo every device is simulated and labelled as such.', { res: 'devices' });
+PAGES.devices = simpleList('Devices', 'Scales and label printers per machine. Every device here is simulated and labelled as such.', { res: 'devices' });
 PAGES.integrations = async el => {
   el.innerHTML = head('Integrations', 'Accounting sync is simulated. Each document syncs once (idempotency key); mapping errors are shown for correction.', can('integ') ? '<button class="btn" id="isy">Run sync</button><button class="btn sec" id="imap">Map customer as tax-exempt</button>' : '') + '<div class="card" id="i1"></div><div id="lp"></div>';
   $('#i1').innerHTML = tbl((await get('list/integrations')).rows) + '<h2>Channel connections</h2>' + (can('view.comms') ? tbl((await get('list/channel_connections')).rows) : '<p class="mut">Visible to communications roles.</p>');
@@ -571,21 +571,21 @@ PAGES.integrations = async el => {
   $('#imap') && ($('#imap').onclick = () => formModal('Mapping fix', [['party_code', 'Customer code', 'text', 'CUS-00004', 1]], v => act('integ/map-exempt', v, 'Mapping saved and sync re-run')));
   await listPage($('#lp', el), { res: 'sync_jobs', siteScoped: false });
 };
-PAGES.users = simpleList('Users & roles', 'Demo users. Each role maps to server-side permissions; helpers are limited to one site.', { res: 'users', siteScoped: false });
+PAGES.users = simpleList('Users & roles', 'System users. Each role maps to server-side permissions; helpers are limited to one site.', { res: 'users', siteScoped: false });
 PAGES.audit = simpleList('Audit log', 'Who changed what and when. Exports are logged too.', { res: 'audit', siteScoped: false });
 PAGES.demo = async el => {
   const devs = (await get('list/devices', { site: S.site, kind: 'SCALE', size: 50 })).rows;
   const sts = await Promise.all(devs.map(d => get('station', { machine_id: B().machines.find(m => m.code === d.machine).id })));
-  el.innerHTML = head('Demo control', 'Simulator, business date and reset. Available only in demo mode and only to admin.') +
+  el.innerHTML = head('System control', 'Simulator, business date and reset. Available only in simulation mode and only to admin.') +
     `<div class="card"><div class="card-head"><h2>Scale &amp; printer simulator (${esc(B().sites.find(s => s.id === S.site).code)})</h2></div>${tbl(sts.map(s => ({ id: s.scale.id, machine: devs.find(d => d.id === s.scale.id).machine, scale: s.scale.code, mode: s.scale.mode, weight: s.scale.weight, printer_fail: s.scale.printer_fail ? 'FAILING' : 'OK' })), ['machine', 'scale', 'mode', 'weight', 'printer_fail'],
       { act: r => `<select data-mo="${r.id}"><option>STABLE</option><option>UNSTABLE</option><option>ZERO</option><option>DISCONNECTED</option></select> <input data-w="${r.id}" type="number" step="0.01" value="${r.weight}" style="width:84px"> <label class="mut" style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" data-pf="${r.id}" ${r.printer_fail === 'FAILING' ? 'checked' : ''}> printer fails</label> <button class="btn sm" data-sv="${r.id}">Apply</button>` })}
       <p class="mut" style="margin-top:8px">The weight here is what the simulated scale will report on its next stable reading. The station never lets users type a weight.</p></div>
     <div class="two"><div class="card"><div class="card-head"><h2>Business date</h2></div><div class="row"><input type="date" id="bd" value="${today()}"><button class="btn sec" id="bdg">Set</button></div><p class="mut" style="margin-top:8px">Seeded history runs to 2026-12-15.</p></div>
-    <div class="card"><div class="card-head"><h2>Reset demo data</h2></div><p>Restores the seeded state for everyone. All demo changes are lost.</p><div class="row"><input id="rst" placeholder="Type RESET"><button class="btn red" id="rgo">Reset</button></div></div></div>`;
+    <div class="card"><div class="card-head"><h2>Reset environment data</h2></div><p>Restores the seeded state for everyone. All unsaved session changes are lost.</p><div class="row"><input id="rst" placeholder="Type RESET"><button class="btn red" id="rgo">Reset</button></div></div></div>`;
   sts.forEach(s => { el.querySelector(`[data-mo="${s.scale.id}"]`).value = s.scale.mode; });
   el.querySelectorAll('[data-sv]').forEach(b => b.onclick = async () => { const id = b.dataset.sv; await act('sim/set', { device_id: +id, mode: el.querySelector(`[data-mo="${id}"]`).value, weight: +el.querySelector(`[data-w="${id}"]`).value, printer_fail: el.querySelector(`[data-pf="${id}"]`).checked ? 1 : 0 }, 'Simulator updated'); route(); });
   $('#bdg').onclick = async () => { await act('admin/bizdate', { biz_date: $('#bd').value }, 'Business date set'); await start(); };
-  $('#rgo').onclick = async () => { try { await api('admin/reset', { confirm: $('#rst').value }); toast('Demo data reset'); S.queue = []; localStorage.queue = '[]'; await start(); } catch (e) { toast(e.message, 1); } };
+  $('#rgo').onclick = async () => { try { await api('admin/reset', { confirm: $('#rst').value }); toast('Environment data reset'); S.queue = []; localStorage.queue = '[]'; await start(); } catch (e) { toast(e.message, 1); } };
 };
 
 (async () => { if (S.tok) { try { await start(); } catch (e) { logout(); } } else render(); })();
