@@ -185,7 +185,7 @@ def reconcile_batch(con, b):
         SUM(CASE WHEN kind='CONSUME' THEN qty ELSE 0 END) consumed FROM material_txns t JOIN materials m ON m.id=t.material_id WHERE batch_id=? GROUP BY t.material_id""", (b["id"],))}
     out = []
     for mid in sorted(set(std) | set(agg)):
-        a = agg.get(mid, {"issued": 0, "returned": 0, "consumed": 0, "code": std[mid]["code"], "unit": std[mid]["unit"]})
+        a = agg.get(mid) or {"issued": 0, "returned": 0, "consumed": 0, "code": std[mid]["code"], "unit": std[mid]["unit"]}
         s = std.get(mid, {}).get("standard")
         wip = kg(a["issued"] - a["returned"] - a["consumed"])
         flag = "MISSING_CONSUMPTION" if a["issued"] and not a["consumed"] else ("NOT_ISSUED" if s and not a["issued"] else "")
