@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+data/*.sqlite3*
+data/*.db*
+.deploy/
+.firebase/
+.wrangler/
+*.log
