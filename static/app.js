@@ -60,7 +60,12 @@ async function api(path, body) {
   if (r.status === 401) { logout(); throw new Error('Please sign in again'); }
   const ct = r.headers.get('content-type') || '';
   const d = ct.includes('json') ? await r.json() : await r.text();
-  if (!r.ok) { const e = new Error(d.error || 'Request failed'); e.field = d.field; throw e; }
+  if (!r.ok) {
+    const msg = (d && typeof d === 'object' && d.error) ? d.error : `Backend unreachable (HTTP ${r.status})`;
+    const e = new Error(msg);
+    e.field = d?.field;
+    throw e;
+  }
   return d;
 }
 const get = (p, q = {}) => api(p + '?' + new URLSearchParams(Object.entries(q).filter(([, v]) => v !== '' && v != null)));
@@ -90,7 +95,7 @@ function tbl(rows, cols, opts = {}) {
 
 function kv(o, keys) {
   keys = keys || Object.keys(o).filter(k => typeof o[k] !== 'object' || o[k] === null);
-  return `<div class="grid">${keys.map(k => `<div class="card kpi"><div class="l">${esc(k.replace(/_/g, ' '))}</div><div class="v" style="font-size:17px">${/status/.test(k) ? badge(o[k]) : esc(fmt(o[k]))}</div></div>`).join('')}</div>`;
+  return `<div class="grid">${keys.map(k => `<div class="kpi"><div class="l">${esc(k.replace(/_/g, ' '))}</div><div class="v" style="font-size:15px">${/status/.test(k) ? badge(o[k]) : esc(fmt(o[k]))}</div></div>`).join('')}</div>`;
 }
 
 const kpi = (l, v, note, icon = 'chart-bar') => `<div class="card kpi dv-reveal"><div class="kpi-top"><div class="l">${esc(l)}</div><span class="kpi-icon">${ico(icon)}</span></div><div class="v">${v}</div>${note ? `<div class="note">${note}</div>` : ''}</div>`;
@@ -162,11 +167,11 @@ async function listPage(el, cfg) {
   try { d = await get('list/' + cfg.res, q); }
   catch (e) { el.innerHTML = `<div class="card err">${esc(e.message)}</div>`; return; }
   const tools = (cfg.actions || []).filter(a => !a.perm || can(...[].concat(a.perm))).map((a, i) => `<button class="btn ${i ? 'sec' : ''}" data-a="${i}">${ico(i ? 'sliders' : 'plus')} ${esc(a.label)}</button>`).join('');
-  el.innerHTML = `<div class="card"><div class="row noprint" style="margin-bottom:12px"><label>Search<input id="lq" value="${esc(st.q)}" placeholder="Search…"></label>${
+  el.innerHTML = `<div class="row noprint" style="margin-bottom:10px"><label>Search<input id="lq" value="${esc(st.q)}" placeholder="Search…"></label>${
     d.filters.map(f => `<label>${esc(f.replace(/_/g, ' '))}<input data-f="${f}" value="${esc(st.f[f] || '')}" size="11"></label>`).join('')}
     <button class="btn sec" id="lgo">${ico('magnifying-glass')} Apply</button><button class="btn sec" id="lclr">Clear</button><button class="btn sec" id="lcsv">${ico('export')} Export CSV</button><span style="flex:1"></span>${tools}</div>
-    <div class="mut" style="margin-bottom:8px;font-size:12.5px">${d.total} record(s)${cfg.note ? ' · ' + cfg.note : ''}</div>${tbl(d.rows, cfg.cols, { click: !!cfg.onRow, act: cfg.rowAct })}
-    <div class="row noprint" style="margin-top:12px;align-items:center"><button class="btn sec sm" id="lprev" ${st.page <= 1 ? 'disabled' : ''}>Previous</button><span class="mut">Page ${st.page} of ${Math.max(1, Math.ceil(d.total / d.size))}</span><button class="btn sec sm" id="lnext" ${st.page * d.size >= d.total ? 'disabled' : ''}>Next</button></div></div>`;
+    <div class="mut" style="margin-bottom:6px">${d.total} record(s)${cfg.note ? ' · ' + cfg.note : ''}</div>${tbl(d.rows, cfg.cols, { click: !!cfg.onRow, act: cfg.rowAct })}
+    <div class="row noprint" style="margin-top:10px;align-items:center"><button class="btn sec sm" id="lprev" ${st.page <= 1 ? 'disabled' : ''}>Previous</button><span class="mut">Page ${st.page} of ${Math.max(1, Math.ceil(d.total / d.size))}</span><button class="btn sec sm" id="lnext" ${st.page * d.size >= d.total ? 'disabled' : ''}>Next</button></div>`;
   const apply = () => { st.q = $('#lq', el).value; el.querySelectorAll('[data-f]').forEach(i => st.f[i.dataset.f] = i.value); st.page = 1; listPage(el, cfg); };
   $('#lgo', el).onclick = apply;
   $('#lq', el).onkeydown = e => e.key === 'Enter' && apply();
@@ -326,18 +331,16 @@ async function setOffline(on) {
 function renderLogin() {
   window.SG3D?.destroyAll();
   window.SGCharts?.destroyAll();
-  $('#app').innerHTML = `<div class="login-shell"><canvas class="login-canvas" id="logincv"></canvas><div class="login"><div class="login-hero dv-page-enter">
-    <div class="login-top">
-      <div class="row" style="align-items:center;gap:14px">
-        <img src="/logo.webp" style="height:44px;border-radius:10px" onerror="this.remove()">
-        <div>
-          <div class="row" style="align-items:center;gap:8px"><h1 style="margin:0">Sanghavi Unbreakable ERP</h1><span class="badge b-sim">INTERACTIVE DEMO</span></div>
-          <p class="sub">Fictional plant data with simulated scale, label printer, WhatsApp & accounting sync. Server enforces every permission and site boundary.</p>
-        </div>
+  $('#app').innerHTML = `<div class="login-shell"><canvas class="login-canvas" id="logincv"></canvas><div class="login dv-page-enter"><div class="card">
+    <div class="row" style="align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="row" style="align-items:center;gap:12px">
+        <img src="/logo.webp" style="height:38px;border-radius:8px" onerror="this.remove()">
+        <div><h1 style="margin:0">Sanghavi ERP · interactive demo</h1>
+        <p class="sub">Fictional data, simulated scale/printer/WhatsApp/accounting. Pick a demo user to see what that role can do. Permissions are enforced by the server, not just hidden in the menu.</p></div>
       </div>
       <button class="icon-btn" onclick="toggleTheme()" title="Toggle light/dark mode">${ico(S.theme === 'dark' ? 'sun' : 'moon')}</button>
     </div>
-    <div class="ucards">${USERS.map(([u, n, d, icon, scope]) => `<button onclick="login('${u}')"><div class="ucard-head"><span class="ucard-icon">${ico(icon)}</span><span class="badge">${esc(scope)}</span></div><div><b>${esc(n)}</b><div class="mut" style="font-size:12.5px;margin-top:2px">${esc(d)}</div></div><div class="mono mut" style="font-size:11px;margin-top:auto">login: ${u}</div></button>`).join('')}</div>
+    <div class="ucards">${USERS.map(([u, n, d, icon]) => `<button class="role-btn" onclick="login('${u}')"><span class="role-top"><b>${esc(n)}</b>${ico(icon)}</span><span class="mut">${esc(d)}</span><code>${u}</code></button>`).join('')}</div>
   </div></div></div>`;
   window.SG3D?.mountLoginHero($('#logincv'));
 }

@@ -370,36 +370,56 @@ h2 {
 }
 .sub { color: var(--mut); margin: 0; font-size: 13.5px; max-width: 78ch; }
 
-/* ------------------------------------------------------------------ Buttons & Inputs */
+/* ------------------------------------------------------------------ Buttons & Inputs (Interactive Design Vault UI) */
 .btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  background: linear-gradient(180deg, var(--teal) 0%, var(--teal-d) 100%);
+  gap: 7px;
+  background: linear-gradient(135deg, var(--teal) 0%, var(--teal-d) 100%);
   color: #fff;
   border: 1px solid transparent;
   border-radius: 10px;
-  padding: 8px 14px;
+  padding: 8px 15px;
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 2px 6px var(--teal-glow);
-  transition: transform 200ms var(--ease-spring), box-shadow 200ms ease, filter 160ms ease;
+  box-shadow: 0 2px 8px var(--teal-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 220ms var(--ease-spring), box-shadow 220ms var(--ease-expo), filter 160ms ease, border-color 160ms ease;
 }
-.btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 6px 16px var(--teal-glow); text-decoration: none; }
-.btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.26) 50%, transparent 80%);
+  transform: translateX(-130%);
+  transition: transform 520ms var(--ease-expo);
+  pointer-events: none;
+}
+.btn:hover:not(:disabled)::before { transform: translateX(130%); }
+.btn i { font-size: 15px; transition: transform 220ms var(--ease-spring); }
+.btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 8px 20px var(--teal-glow); text-decoration: none; }
+.btn:hover:not(:disabled) i { transform: scale(1.12); }
+.btn:active:not(:disabled) { transform: translateY(0) scale(0.96); box-shadow: 0 2px 6px var(--teal-glow); }
+.btn:focus-visible, .icon-btn:focus-visible, .cmd-trigger:focus-visible, .role-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--teal-glow);
+}
 .btn.sec {
   background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--line-strong);
+  color: var(--teal-d);
+  border: 1px solid rgba(15, 139, 125, 0.38);
   box-shadow: var(--shadow-xs);
 }
-.btn.sec:hover:not(:disabled) { border-color: var(--teal); color: var(--teal-d); background: var(--surface-hover); box-shadow: var(--shadow-sm); }
-.btn.red { background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%); box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25); }
+.btn.sec::before { background: linear-gradient(110deg, transparent 25%, var(--teal-l) 50%, transparent 75%); }
+.btn.sec:hover:not(:disabled) { border-color: var(--teal); color: var(--teal-d); background: var(--teal-l); box-shadow: 0 6px 16px var(--teal-glow); }
+.btn.red { background: linear-gradient(135deg, #ef4444 0%, #c0392b 100%); box-shadow: 0 2px 10px rgba(220, 38, 38, 0.28); }
+.btn.red:hover:not(:disabled) { box-shadow: 0 8px 20px rgba(220, 38, 38, 0.36); }
 .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
-.btn:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; transform: none; }
 
 input, select, textarea {
   border: 1px solid var(--line-strong);
@@ -417,48 +437,37 @@ input:focus, select:focus, textarea:focus {
 }
 input[type="checkbox"] { width: auto; accent-color: var(--teal); }
 
-/* ------------------------------------------------------------------ Cards & Grids */
+/* ------------------------------------------------------------------ Cards & Grids (Original clean rhythm) */
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 18px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow-sm);
-  transition: border-color 200ms ease, box-shadow 200ms ease;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-xs);
 }
-.card:hover { border-color: var(--line-strong); }
 .card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .card-head h2 { margin: 0; }
 
 .grid {
   display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  margin-bottom: 16px;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  margin-bottom: 14px;
 }
 
 .kpi {
   position: relative;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   margin-bottom: 0;
-}
-.kpi::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--teal), var(--accent-2));
-  opacity: 0.7;
 }
 .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .kpi-icon {
@@ -697,56 +706,51 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; font-family:
 .login {
   position: relative;
   z-index: 1;
-  max-width: 1080px;
+  max-width: 920px;
   width: 100%;
-}
-.login-hero {
-  background: var(--glass);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 26px;
-  box-shadow: var(--shadow-lg);
-}
-.login-top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding-bottom: 18px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid var(--line);
+  margin: 24px auto;
 }
 .ucards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
 }
-.ucards button {
+.ucards button, .role-btn {
+  position: relative;
+  overflow: hidden;
   text-align: left;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: 12px;
+  padding: 12px 14px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  transition: transform 200ms var(--ease-spring), border-color 160ms ease, box-shadow 200ms ease;
+  gap: 5px;
+  transition: transform 220ms var(--ease-spring), border-color 180ms ease, background-color 180ms ease, box-shadow 220ms var(--ease-expo);
 }
-.ucards button:hover {
+.ucards button::after, .role-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--teal);
+  transform: scaleY(0);
+  transition: transform 220ms var(--ease-expo);
+}
+.ucards button:hover, .role-btn:hover {
   border-color: var(--teal);
+  background: var(--teal-l);
   transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 8px 20px var(--teal-glow);
 }
-.ucard-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.ucard-icon {
-  width: 32px; height: 32px; border-radius: 9px;
-  background: var(--teal-l); color: var(--teal);
-  display: inline-flex; align-items: center; justify-content: center; font-size: 17px;
-}
+.ucards button:hover::after, .role-btn:hover::after { transform: scaleY(1); }
+.ucards button:active, .role-btn:active { transform: scale(0.97); }
+.role-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.role-top i { font-size: 18px; color: var(--teal); transition: transform 220ms var(--ease-spring); }
+.role-btn:hover .role-top i { transform: translateX(2px) scale(1.15); }
 
 /* ------------------------------------------------------------------ Toast, Modal & Command Palette */
 #toast { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 60; }
