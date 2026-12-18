@@ -44,6 +44,14 @@ function toggleTheme() {
   else apply();
 }
 
+function toggleMobileNav(force) {
+  const s = $('#side'), b = $('#sback');
+  if (!s) return;
+  const open = force === undefined ? !s.classList.contains('open') : force;
+  s.classList.toggle('open', open);
+  b?.classList.toggle('open', open);
+}
+
 function toggleSidebar() {
   S.collapsed = !S.collapsed;
   localStorage.sideCollapsed = S.collapsed ? '1' : '0';
@@ -291,23 +299,23 @@ function render() {
   window.SG3D?.destroyAll();
   const cur = (location.hash.slice(2).split('?')[0]) || 'dashboard';
   const initials = S.me.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
-  $('#app').innerHTML = `<div class="shell ${S.collapsed ? 'collapsed' : ''}"><nav class="side" id="side"><div class="brand"><img src="/logo.webp" alt="" onerror="this.remove()"><div class="brand-text"><span class="brand-title">Sanghavi ERP</span><span class="brand-sub">Manufacturing Suite</span></div></div>${
+  $('#app').innerHTML = `<div class="shell ${S.collapsed ? 'collapsed' : ''}"><div class="side-backdrop" id="sback" onclick="toggleMobileNav(false)"></div><nav class="side" id="side"><div class="brand"><img src="/logo.webp" alt="" onerror="this.remove()"><div class="brand-text"><span class="brand-title">Sanghavi ERP</span><span class="brand-sub">Manufacturing Suite</span></div><button class="icon-btn hamb" style="margin-left:auto" onclick="toggleMobileNav(false)" title="Close menu">&times;</button></div>${
     NAV.map(([g, items]) => {
       const vis = items.filter(i => allowed(i[2]));
       return vis.length ? `<h6>${g}</h6>` + vis.map(([k, l]) => `<a href="#/${k}" title="${esc(l)}" class="${k === cur ? 'on' : ''}">${ico(ICONS[k] || 'cube')}<span>${l}</span></a>`).join('') : '';
     }).join('')}</nav>
   <div class="main"><header class="top">
-    <button class="icon-btn hamb" onclick="$('#side').classList.toggle('open')" title="Menu">${ico('sidebar-simple')}</button>
-    <button class="icon-btn" onclick="toggleSidebar()" title="Collapse sidebar">${ico('sidebar-simple')}</button>
+    <button class="icon-btn hamb" onclick="toggleMobileNav()" title="Menu">${ico('sidebar-simple')}</button>
+    <button class="icon-btn desk-collapse" onclick="toggleSidebar()" title="Collapse sidebar">${ico('sidebar-simple')}</button>
     <select id="site" class="site-select" title="Active factory site">${S.boot.sites.map(s => `<option value="${s.id}" ${s.id === S.site ? 'selected' : ''}>${esc(s.code)} · ${esc(s.name)}</option>`).join('')}</select>
-    <span class="badge">Date ${esc(S.me.biz_date)}</span>
-    ${S.me.demo_mode ? '<span class="badge b-sim">SIMULATED · devices &amp; channels</span>' : ''}
-    <button class="cmd-trigger" onclick="openCmdk()">${ico('magnifying-glass')} Quick jump <span class="kbd">Ctrl K</span></button>
+    <button class="cmd-trigger" onclick="openCmdk()">${ico('magnifying-glass')} <span class="cmd-label">Quick jump</span> <span class="kbd">Ctrl K</span></button>
     <span class="sp"></span>
-    ${S.offline ? `<span class="badge b-warn">${ico('wifi-slash')} OFFLINE · ${S.queue.length} queued</span>` : ''}
-    <label class="offline-toggle"><input type="checkbox" id="offt" ${S.offline ? 'checked' : ''}> Simulate offline</label>
+    <span class="badge top-date">Date ${esc(S.me.biz_date)}</span>
+    ${S.me.demo_mode ? '<span class="badge b-sim top-sim">SIMULATED</span>' : ''}
+    ${S.offline ? `<span class="badge b-warn">${ico('wifi-slash')} OFFLINE · ${S.queue.length}</span>` : ''}
+    <label class="offline-toggle"><input type="checkbox" id="offt" ${S.offline ? 'checked' : ''}> <span>Offline</span></label>
     <button class="icon-btn" onclick="toggleTheme()" title="Toggle light/dark mode">${ico(S.theme === 'dark' ? 'sun' : 'moon')}</button>
-    <div class="user-pill"><span class="user-avatar">${esc(initials)}</span><span>${esc(S.me.name)}</span> <span class="badge">${esc(S.me.role)}</span></div>
+    <div class="user-pill"><span class="user-avatar">${esc(initials)}</span><span class="user-name">${esc(S.me.name)}</span> <span class="badge">${esc(S.me.role)}</span></div>
     <button class="btn sec sm" onclick="logout()">${ico('sign-out')} Switch</button>
   </header>
   <main class="page dv-page-enter" id="page"></main></div></div>`;
@@ -355,7 +363,7 @@ async function route() {
   if (!el) return;
   window.SGCharts?.destroyAll();
   window.SG3D?.destroyAll();
-  $('#side')?.classList.remove('open');
+  toggleMobileNav(false);
   const item = NAV.flatMap(g => g[1]).find(i => i[0] === key);
   if (item && !allowed(item[2])) {
     el.innerHTML = `<div class="card"><h1>Not available for your role</h1><p class="sub">The server would refuse this too. Switch to a role that has access.</p></div>`;

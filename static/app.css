@@ -445,6 +445,7 @@ input[type="checkbox"] { width: auto; accent-color: var(--teal); }
   padding: 16px;
   margin-bottom: 14px;
   box-shadow: var(--shadow-xs);
+  min-width: 0;
 }
 .card-head {
   display: flex;
@@ -487,9 +488,12 @@ input[type="checkbox"] { width: auto; accent-color: var(--teal); }
 .kpi .note { font-size: 12px; color: var(--mut); }
 
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
-.row label { display: flex; flex-direction: column; font-size: 12px; font-weight: 500; color: var(--mut); gap: 4px; }
+.row label { display: flex; flex-direction: column; font-size: 12px; font-weight: 500; color: var(--mut); gap: 4px; min-width: 0; max-width: 100%; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.two > * { min-width: 0; }
+.inbox-split { grid-template-columns: 310px 1fr; }
 .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.scale-console > * { min-width: 0; }
 
 /* ------------------------------------------------------------------ Tables */
 .tw {
@@ -813,24 +817,79 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; font-family:
 .steps { padding-left: 20px; }
 .steps li { margin: 8px 0; line-height: 1.55; }
 .hamb { display: none; }
+.side-backdrop { display: none; }
 
 @media (max-width: 960px) {
   .shell, .shell.collapsed { grid-template-columns: 1fr; }
+  .desk-collapse { display: none !important; }
+  .side-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 13, 18, 0.5);
+    backdrop-filter: blur(3px);
+    z-index: 32;
+  }
   .side {
     position: fixed;
     left: 0;
     top: 0;
-    width: 268px;
+    width: min(280px, 85vw);
     z-index: 35;
     transform: translateX(-100%);
     transition: transform 240ms var(--ease-expo);
   }
   .side.open { transform: none; box-shadow: var(--shadow-lg); }
   .hamb { display: inline-flex; }
-  .two, .three, .form, .scale-console { grid-template-columns: 1fr; }
-  .page { padding: 14px 14px 64px; }
+  .two, .three, .inbox-split, .form, .scale-console { grid-template-columns: 1fr; }
+  .page { padding: 12px 12px 68px; }
+  .top { padding: 8px 12px; gap: 6px; }
+  .top .sp { display: none; }
+  .site-select { flex: 1 1 130px; min-width: 0; padding: 6px 8px; font-size: 13px; }
+  .cmd-trigger { padding: 7px 10px; }
+  .cmd-trigger .kbd, .cmd-trigger .cmd-label { display: none; }
+  .top-date { font-size: 11px; }
+  .top-sim { display: none; }
+  .user-pill { padding: 3px 8px 3px 4px; font-size: 12px; }
+  .user-name { max-width: 95px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .big { font-size: 34px; }
-  .cmd-trigger .kbd { display: none; }
+  .coil-stage { height: 115px; }
+  .twin-wrap { min-height: 220px; }
+  .twin-canvas { height: 220px; }
+  .twin-tooltip { font-size: 11px; gap: 6px; padding: 6px 10px; }
+  .row label { flex: 1 1 140px; }
+  .row label input, .row label select { width: 100%; }
+  .btn { min-height: 40px; }
+  .btn.sm { min-height: 34px; }
+  #modal, #cmdk { padding: 14px 10px; }
+  #modal .box, #cmdk .box { padding: 16px; border-radius: 14px; }
+  .tw { -webkit-overflow-scrolling: touch; }
+  .tw th { white-space: nowrap; }
+  .tw td:first-child { white-space: nowrap; }
+  .msg { max-width: 88%; }
+}
+
+@media (max-width: 600px) {
+  h1 { font-size: 20px; }
+  .page-head { gap: 10px; margin-bottom: 12px; }
+  .site-select { flex: 1 1 140px; padding-right: 26px; text-overflow: ellipsis; }
+  .top-date { display: none; }
+  .offline-toggle { padding: 5px 8px; font-size: 12px; }
+  .user-pill { padding: 3px 7px 3px 4px; font-size: 12px; gap: 5px; }
+  .user-name { max-width: 68px; }
+  .user-pill .badge { font-size: 10.5px; padding: 1px 6px; }
+  .top .btn.sm { padding: 5px 9px; font-size: 12px; min-height: 32px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { padding: 12px; }
+  .kpi .v { font-size: 19px; }
+  .kpi-icon { width: 28px; height: 28px; font-size: 15px; border-radius: 8px; }
+  input, select, textarea { font-size: 16px; }
+  .login { margin: 8px auto; }
+  .login-shell { padding: 12px 10px; align-items: flex-start; overflow-y: auto; overflow-x: hidden; }
+  .login .card { padding: 14px; }
+  .ucards { grid-template-columns: 1fr; gap: 8px; }
+  .ucards button, .role-btn { padding: 10px 12px; }
+  .scale-console { padding: 14px; gap: 10px; }
 }
 
 @media print {
